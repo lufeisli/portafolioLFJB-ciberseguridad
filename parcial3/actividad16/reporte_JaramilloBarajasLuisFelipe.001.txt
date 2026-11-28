@@ -1,0 +1,60 @@
+Created By AccessData® FTK® Imager 4.3.1.1 
+
+Case Information: 
+Acquired using: ADI4.3.1.1
+Case Number: InfoCrim-01_21.11.2023
+Evidence Number: 00
+Unique description: CNO IV - análisis de incidente de fraude bancario
+Examiner: Jaramillo Barajas Luis Felipe
+Notes: Adquisición realizada en LIF de la UPSLP
+
+--------------------------------------------------------------
+
+Information for C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe:
+
+Physical Evidentiary Item (Source) Information:
+[Device Info]
+ Source Type: Physical
+[Drive Geometry]
+ Cylinders: 1,894
+ Tracks per Cylinder: 255
+ Sectors per Track: 63
+ Bytes per Sector: 512
+ Sector Count: 30,433,280
+[Physical Drive Information]
+ Drive Model: USB Disk 2.0 USB Device
+ Drive Serial Number: 2671641151111399117
+ Drive Interface Type: USB
+ Removable drive: True
+ Source data size: 14860 MB
+ Sector count:    30433280
+[Computed Hashes]
+ MD5 checksum:    7dc84990527f754560f5a90d7c7edb7b
+ SHA1 checksum:   351ba54d3b5d9d4643413c89575c9d39cd82561f
+
+Image Information:
+ Acquisition started:   Sun Nov  8 13:41:21 2026
+ Acquisition finished:  Sun Nov  8 13:53:09 2026
+ Segment list:
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.001
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.002
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.003
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.004
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.005
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.006
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.007
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.008
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.009
+  C:\Users\Felipe\Downloads\InfoCrim13\infocrim_JaramilloBarajasLuisFelipe.010
+
+Image Verification Results:
+ Verification started:  Sun Nov  8 13:53:10 2026
+ Verification finished: Sun Nov  8 13:55:30 2026
+ MD5 checksum:    7dc84990527f754560f5a90d7c7edb7b : verified
+ SHA1 checksum:   351ba54d3b5d9d4643413c89575c9d39cd82561f : verified
+
+Image Verification Results:
+ Verification started:  Sun Nov  8 14:25:49 2026
+ Verification finished: Sun Nov  8 14:27:16 2026
+ MD5 checksum:    7dc84990527f754560f5a90d7c7edb7b : verified
+ SHA1 checksum:   351ba54d3b5d9d4643413c89575c9d39cd82561f : verified

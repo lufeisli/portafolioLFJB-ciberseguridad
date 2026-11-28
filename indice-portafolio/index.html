@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Índice-Portafolio | Seguridad Informática</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- AOS: animaciones al hacer scroll -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+    <style>
+        /* Métricas animadas */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-box {
+            background: rgba(22, 27, 34, 0.75);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue, #58a6ff), transparent);
+            animation: scanline 3.5s infinite linear;
+        }
+
+        @keyframes scanline {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .stat-box:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-blue, #58a6ff);
+            box-shadow: 0 8px 25px rgba(88, 166, 255, 0.15);
+        }
+
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-blue, #58a6ff);
+            display: block;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-muted, #8b949e);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.4rem;
+            display: block;
+        }
+
+        /* Controles de filtro y búsqueda */
+        .controls-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0 1.5rem;
+            padding: 1rem 1.25rem;
+            background: rgba(22, 27, 34, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(88, 166, 255, 0.25);
+            background: transparent;
+            color: var(--text-main, #c9d1d9);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--accent-blue, #58a6ff);
+            color: #0d1117;
+            font-weight: 600;
+            box-shadow: 0 0 14px rgba(88, 166, 255, 0.35);
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+            max-width: 320px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted, #8b949e);
+            font-size: 0.85rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.55rem 0.9rem 0.55rem 2.2rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(13, 17, 23, 0.85);
+            color: var(--text-main, #c9d1d9);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-blue, #58a6ff);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+        }
+
+        /* Tabla índice */
+        .index-table-container {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(22, 27, 34, 0.65);
+            backdrop-filter: blur(8px);
+        }
+
+        .index-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .index-table thead {
+            background: rgba(88, 166, 255, 0.08);
+            border-bottom: 1px solid rgba(88, 166, 255, 0.25);
+        }
+
+        .index-table th {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue, #58a6ff);
+            padding: 1rem 1.2rem;
+        }
+
+        .index-table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.25s ease;
+        }
+
+        .index-table tbody tr:hover {
+            background: rgba(88, 166, 255, 0.07);
+        }
+
+        .index-table td {
+            padding: 1rem 1.2rem;
+            vertical-align: middle;
+            color: var(--text-main, #c9d1d9);
+            font-size: 0.94rem;
+        }
+
+        /* Badges */
+        .act-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 6px;
+            background: rgba(88, 166, 255, 0.12);
+            color: var(--accent-blue, #58a6ff);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            white-space: nowrap;
+        }
+
+        .parcial-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .p1-badge { background: rgba(88, 166, 255, 0.15); color: #58a6ff; border: 1px solid rgba(88, 166, 255, 0.35); }
+        .p2-badge { background: rgba(188, 140, 255, 0.15); color: #bc8cff; border: 1px solid rgba(188, 140, 255, 0.35); }
+        .p3-badge { background: rgba(63, 185, 80, 0.15); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35); }
+        .pr-badge { background: rgba(240, 136, 62, 0.15); color: #f0883e; border: 1px solid rgba(240, 136, 62, 0.35); }
+
+        .act-title {
+            font-weight: 600;
+            display: block;
+            line-height: 1.4;
+        }
+
+        /* Grupo de botones de acción */
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+
+        .link-btn i {
+            transition: transform 0.25s ease;
+        }
+
+        /* Botón Abrir (azul) */
+        .btn-open {
+            color: var(--accent-blue, #58a6ff);
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            background: rgba(88, 166, 255, 0.08);
+        }
+
+        .btn-open:hover {
+            background: var(--accent-blue, #58a6ff);
+            color: #0d1117;
+            box-shadow: 0 0 14px rgba(88, 166, 255, 0.45);
+        }
+
+        .btn-open:hover i {
+            transform: translate(2px, -2px);
+        }
+
+        /* Botón Descargar PDF (rojo/coral) */
+        .btn-pdf {
+            color: #ff7b72;
+            border: 1px solid rgba(255, 123, 114, 0.4);
+            background: rgba(255, 123, 114, 0.08);
+        }
+
+        .btn-pdf:hover {
+            background: #ff7b72;
+            color: #0d1117;
+            box-shadow: 0 0 14px rgba(255, 123, 114, 0.45);
+        }
+
+        .btn-pdf:hover i {
+            transform: translateY(2px);
+        }
+
+        /* Botón Descargar ZIP (ámbar) */
+        .btn-zip {
+            color: #d29922;
+            border: 1px solid rgba(210, 153, 34, 0.45);
+            background: rgba(210, 153, 34, 0.08);
+        }
+
+        .btn-zip:hover {
+            background: #d29922;
+            color: #0d1117;
+            box-shadow: 0 0 14px rgba(210, 153, 34, 0.45);
+        }
+
+        .btn-zip:hover i {
+            transform: translateY(2px);
+        }
+
+        /* Tarjeta de Metodología de evaluación */
+        .methodology-card {
+            margin-top: 2.5rem;
+            padding: 1.5rem 1.75rem;
+            border-radius: 14px;
+            border: 1px solid rgba(63, 185, 80, 0.25);
+            border-left: 4px solid #3fb950;
+            background: linear-gradient(90deg, rgba(63, 185, 80, 0.07) 0%, rgba(22, 27, 34, 0.75) 100%);
+        }
+
+        .methodology-card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.15rem;
+            color: #3fb950;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .methodology-card p {
+            color: var(--text-main, #c9d1d9);
+            line-height: 1.65;
+            font-size: 0.94rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--text-muted, #8b949e);
+            font-family: 'JetBrains Mono', monospace;
+            display: none;
+        }
+
+        .hidden-row {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO CON LOGO -->
+    <header class="top-nav">
+        <div class="nav-brand">
+            <img src="../assets/img/logo-upslp.png" alt="Logo UPSLP" class="logo">
+            <span class="brand-title">Índice - Portafolio</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="../parcial1/index.html">Parcial 1</a></li>
+                <li><a href="../parcial2/index.html">Parcial 2</a></li>
+                <li><a href="../parcial3/index.html">Parcial 3</a></li>
+                <li><a href="../road-to-hall-of-fame/index.html">Road to Hall of Fame</a></li>
+                <li><a href="index.html" style="color: var(--accent-blue);">Índice-Portafolio</a></li>
+                <li><a href="../index.html#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="activity-main">
+        <!-- CABECERA HERO DECORADA -->
+        <div class="activity-header hero-decorated" style="text-align: center;" data-aos="fade-down">
+            <div class="orb orb-green"></div>
+            <div class="orb orb-blue"></div>
+            <div class="orb orb-purple"></div>
+            <div class="orb-ring"></div>
+
+            <p class="overline" style="justify-content: center;">
+                <span class="line"></span> DIRECTORIO OFICIAL DE EVALUACIÓN <span class="line"></span>
+            </p>
+            <h1 class="activity-title" style="color: var(--accent-blue);">Índice-Portafolio</h1>
+            <p style="margin-top: 1rem; color: var(--text-muted);">
+                Índice de las 18 actividades y proyectos evaluables de Seguridad Informática (CNO IV - UPSLP) con acceso directo y descarga habilitada.
+            </p>
+        </div>
+
+        <!-- MÉTRICAS ANIMADAS -->
+        <section class="stats-bar" data-aos="fade-up">
+            <div class="stat-box">
+                <span class="stat-number" data-target="18">0</span>
+                <span class="stat-label"><i class="fa-solid fa-list-check"></i> Evaluables</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number" data-target="15">0</span>
+                <span class="stat-label"><i class="fa-solid fa-folder-open"></i> Actividades</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number" data-target="3">0</span>
+                <span class="stat-label"><i class="fa-solid fa-shield-halved"></i> Proyectos</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number" data-target="100">0</span>
+                <span class="stat-label"><i class="fa-solid fa-file-pdf"></i> % PDF Activos</span>
+            </div>
+        </section>
+
+        <!-- CONTROLES DE FILTRO Y BÚSQUEDA -->
+        <section class="controls-wrapper" data-aos="fade-up" data-aos-delay="100">
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">Todas (18)</button>
+                <button class="filter-btn" data-filter="p1">Parcial 1</button>
+                <button class="filter-btn" data-filter="p2">Parcial 2</button>
+                <button class="filter-btn" data-filter="p3">Parcial 3</button>
+                <button class="filter-btn" data-filter="proyecto">Proyectos</button>
+            </div>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Buscar actividad o proyecto...">
+            </div>
+        </section>
+
+        <!-- TABLA ÍNDICE DE LAS 18 ACTIVIDADES Y PROYECTOS -->
+        <section class="index-table-container" data-aos="fade-up" data-aos-delay="150">
+            <table class="index-table">
+                <thead>
+                    <tr>
+                        <th>Clave</th>
+                        <th>Periodo</th>
+                        <th>Actividad / Proyecto</th>
+                        <th>Acciones y Descargas</th>
+                    </tr>
+                </thead>
+                <tbody id="indexTableBody">
+
+                    <!-- ==================== PARCIAL 1 ==================== -->
+                    <tr data-category="p1">
+                        <td><span class="act-code">Act.01</span></td>
+                        <td><span class="parcial-badge p1-badge">Parcial 1</span></td>
+                        <td>
+                            <span class="act-title">Análisis en grupo de un ciberataque real y su impacto empresarial.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial1/actividad01/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial1/actividad01/Analisis_Incidente_Equifax.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p1">
+                        <td><span class="act-code">Act.03</span></td>
+                        <td><span class="parcial-badge p1-badge">Parcial 1</span></td>
+                        <td>
+                            <span class="act-title">No presiones Esc... todavía.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial1/actividad03/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial1/actividad03/Reporte_Actividad03_Lufeisli.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p1">
+                        <td><span class="act-code">Act.04</span></td>
+                        <td><span class="parcial-badge p1-badge">Parcial 1</span></td>
+                        <td>
+                            <span class="act-title">Una página demasiado convincente.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial1/actividad04/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial1/actividad04/Reporte_Actividad04_WatchLF.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- ==================== PARCIAL 2 ==================== -->
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.07</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Road to hall of fame (Lab File Path traversal - simple case).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad07/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad07/Informe_Path_Traversal.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.08</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Road to hall of fame (Lab File Path traversal - traversal sequences blocked with absolute path bypass).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad08/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad08/Informe_Absolute_Path_Bypass.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.09</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Road to hall of fame (Lab File Path traversal - traversal sequences stripped non-recursively).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad09/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad09/Informe_Stripped_Non_Recursively.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.10</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Road to hall of fame (Lab File Path traversal - traversal sequences stripped with superfluous url-decode).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad10/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad10/Informe_Superfluous_URL_Decode.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.11</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Road to hall of fame (Lab File Path traversal - validation of start of path).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad11/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad11/Informe_Validation_Start_of_Path.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.12</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Road to hall of fame (Lab File Path traversal - validation of file extensión with null byte bypass).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad12/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad12/Informe_Null_Byte_Bypass.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p2">
+                        <td><span class="act-code">Act.13</span></td>
+                        <td><span class="parcial-badge p2-badge">Parcial 2</span></td>
+                        <td>
+                            <span class="act-title">Red team report: pentesting My File Server 1.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/actividad13/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/actividad13/Informe_RedTeam_MyFileServer1.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                                <a href="../parcial2/actividad13/Presentacion_Ejecutiva_MyFileServer1.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- ==================== PARCIAL 3 ==================== -->
+                    <tr data-category="p3">
+                        <td><span class="act-code">Act.15</span></td>
+                        <td><span class="parcial-badge p3-badge">Parcial 3</span></td>
+                        <td>
+                            <span class="act-title">La fotografía como testigo: extracción de metadatos GPS para geolocalización.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial3/actividad15/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial3/actividad15/Jaramillo Barajas Luis Felipe-ACT15.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p3">
+                        <td><span class="act-code">Act.16</span></td>
+                        <td><span class="parcial-badge p3-badge">Parcial 3</span></td>
+                        <td>
+                            <span class="act-title">La verdad en los bits: adquisición forense con FTK Imager.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial3/actividad16/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial3/actividad16/JaramilloBarajasLuisFelipe_ACT16.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p3">
+                        <td><span class="act-code">Act.17</span></td>
+                        <td><span class="parcial-badge p3-badge">Parcial 3</span></td>
+                        <td>
+                            <span class="act-title">La memoria del crimen: extracción de evidencia de un volcado RAM.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial3/actividad17/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial3/actividad17/JaramilloBarajasLuisFelipe_ACT17.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p3">
+                        <td><span class="act-code">Act.18</span></td>
+                        <td><span class="parcial-badge p3-badge">Parcial 3</span></td>
+                        <td>
+                            <span class="act-title">La investigación forense: la huella digital de un cibercriminal.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial3/actividad18/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial3/actividad18/JaramilloBarajasLuisFelipe_ACT18.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="p3">
+                        <td><span class="act-code">Act.19</span></td>
+                        <td><span class="parcial-badge p3-badge">Parcial 3</span></td>
+                        <td>
+                            <span class="act-title">Los primeros minutos cuentan: adquisición forense en escenas del crimen digital.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial3/actividad19/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial3/actividad19/JaramilloBarajasLuisFelipe_ACT19.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                                <a href="../parcial3/actividad19/Evidencia_Act19.zip" target="_blank" rel="noopener noreferrer" download class="link-btn btn-zip">
+                                    <i class="fa-solid fa-file-zipper"></i> ZIP
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- ==================== PROYECTOS ==================== -->
+                    <tr data-category="proyecto">
+                        <td><span class="act-code">PR01</span></td>
+                        <td><span class="parcial-badge pr-badge">Proyecto P1</span></td>
+                        <td>
+                            <span class="act-title">De la teoría a la práctica: walkthrough en acción (guía y video).</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial1/proyecto_pr1/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial1/proyecto_pr1/Informe_Pentesting_SNAKEOIL.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="proyecto">
+                        <td><span class="act-code">PR02</span></td>
+                        <td><span class="parcial-badge pr-badge">Proyecto P2</span></td>
+                        <td>
+                            <span class="act-title">Blindando la información: gobernanza y cumplimiento.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial2/proyecto_Pr1/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial2/proyecto_Pr1/JaramilloBarajasLuisFelipe-PR02.zip" target="_blank" rel="noopener noreferrer" download class="link-btn btn-zip">
+                                    <i class="fa-solid fa-file-zipper"></i> ZIP
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr data-category="proyecto">
+                        <td><span class="act-code">PR03</span></td>
+                        <td><span class="parcial-badge pr-badge">Proyecto P3</span></td>
+                        <td>
+                            <span class="act-title">Operación narcos.</span>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <a href="../parcial3/proyecto_Pr3/index.html" target="_blank" rel="noopener noreferrer" class="link-btn btn-open">
+                                    Abrir <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="../parcial3/proyecto_Pr3/JaramilloBarajasLuisFelipe_PR03.pdf" target="_blank" rel="noopener noreferrer" download class="link-btn btn-pdf">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            <div id="noResults" class="no-results">
+                <i class="fa-solid fa-triangle-exclamation"></i> No se encontraron actividades que coincidan con tu búsqueda.
+            </div>
+        </section>
+
+        <!-- METODOLOGÍA DE EVALUACIÓN -->
+        <section class="methodology-card" data-aos="fade-up" data-aos-delay="200">
+            <h2><i class="fa-solid fa-scale-balanced"></i> Metodología de evaluación</h2>
+            <p>
+                La calificación final será el promedio de las 18 actividades y proyectos anteriores. Para validar las calificaciones obtenidas, todas las actividades deberán permanecer publicadas, accesibles y con su respectiva descarga en formato PDF habilitada.
+            </p>
+        </section>
+    </main>
+
+    <footer style="margin-top: 2.5rem; border-top: none;">
+        <p>&copy; 2026 Luis Felipe Jaramillo Barajas. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- SCRIPTS PARA ANIMACIONES E INTERACTIVIDAD -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        AOS.init({ duration: 700, once: true });
+
+        // Contadores animados
+        document.querySelectorAll('.stat-number').forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const duration = 900;
+            const stepTime = Math.max(Math.floor(duration / target), 20);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += Math.ceil(target / 30);
+                if (current >= target) {
+                    counter.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    counter.textContent = current;
+                }
+            }, stepTime);
+        });
+
+        // Filtros y búsqueda en tiempo real
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('searchInput');
+        const rows = document.querySelectorAll('#indexTableBody tr');
+        const noResults = document.getElementById('noResults');
+        let activeFilter = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const category = row.getAttribute('data-category');
+                const text = row.innerText.toLowerCase();
+                const matchesCategory = (activeFilter === 'all' || category === activeFilter);
+                const matchesSearch = text.includes(query);
+
+                if (matchesCategory && matchesSearch) {
+                    row.classList.remove('hidden-row');
+                    visibleCount++;
+                } else {
+                    row.classList.add('hidden-row');
+                }
+            });
+
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.getAttribute('data-filter');
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    </script>
+</body>
+</html>
